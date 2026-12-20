@@ -1,0 +1,21 @@
+{
+  "name": "cotecarte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18.18" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/verdict.test.js tests/tcgdex.test.js tests/movers.test.js tests/binders.test.js tests/store.test.js",
+    "check:api": "node scripts/check-api.mjs",
+    "snapshot": "node scripts/snapshot.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
