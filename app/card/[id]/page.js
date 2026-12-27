@@ -4,7 +4,12 @@ import { getCard, isValidId } from '../../../lib/tcgdex.js';
 import { resolveLang } from '../../../lib/lang-server.js';
 import { langLabel } from '../../../lib/langs.js';
 import PriceChart from '../../../components/PriceChart.js';
-import AddToBinder from '../../../components/AddToBinder.js';
+import { requireUserPage } from '../../../lib/session.js';
+import { getHolding, customAlbums, myHoldings } from '../../../lib/collection.js';
+import { listingsForCard, CONDITION_LABELS } from '../../../lib/market.js';
+import CollectionPanel from '../../../components/CollectionPanel.js';
+import OfferForm from '../../../components/OfferForm.js';
+import CancelListing from '../../../components/CancelListing.js';
 import Flag from '../../../components/Flag.js';
 
 export const dynamic = 'force-dynamic';
@@ -24,13 +29,14 @@ async function load(id, lang) {
   try { return { card: await getCard(id, lang), error: false }; } catch { return { card: null, error: true }; }
 }
 
-export async function generateMetadata({ params }) {
-  const { card } = await load(params.id, resolveLang());
+export async function generateMetadata({ params, searchParams }) {
+  const { card } = await load(params.id, resolveLang(searchParams));
   return { title: card ? `${card.name} — prix` : 'Carte' };
 }
 
-export default async function CardPage({ params }) {
-  const lang = resolveLang();
+export default async function CardPage({ params, searchParams }) {
+  const user = await requireUserPage();
+  const lang = resolveLang(searchParams);
   const { card, error } = await load(params.id, lang);
   if (error) {
     return (
@@ -42,6 +48,9 @@ export default async function CardPage({ params }) {
   }
   if (!card) notFound();
 
+  const [holding, albums, listings, mine] = await Promise.all([
+    getHolding(user.id, lang, card.id), customAlbums(user.id), listingsForCard(lang, card.id), myHoldings(user.id),
+  ]);
   const p = card.pricing;
   const v = card.verdict;
   const cmUrl = `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(card.name)}`;
@@ -89,7 +98,29 @@ export default async function CardPage({ params }) {
           <p className="note">Cette carte n’a pas de prix Cardmarket disponible dans cette langue.</p>
         )}
 
-        <AddToBinder id={card.id} lang={lang} />
+        <CollectionPanel id={card.id} lang={lang} owned={holding?.qty || 0} albums={albums} />
+
+        <h2 className="subh">Annonces de collectionneurs ({listings.length})</h2>
+        {listings.length === 0 && <p className="note">Personne ne propose cette carte pour l’instant.</p>}
+        <ul className="vlist sales">
+          {listings.map((l) => {
+            const gap = p?.trend && l.price_cents != null ? Math.round(((l.price_cents / 100) / p.trend - 1) * 100) : null;
+            return (
+              <li key={l.id}>
+                <div>
+                  <strong>{l.price_cents != null ? eur(l.price_cents / 100) : 'Échange uniquement'}</strong>
+                  {gap != null && <span className={gap <= 0 ? 'delta up' : 'delta down'}> {gap > 0 ? '+' : ''}{gap} % vs Cardmarket</span>}
+                  <br /><span className="tid">{CONDITION_LABELS[l.condition]} · ×{l.qty}{l.accepts_trade && l.price_cents != null ? ' · échange accepté' : ''}</span>
+                  <br /><span className="tid">{l.seller_name}{l.seller_verified ? ' ✓' : ''} · {l.seller_done} échange(s)/vente(s) réussi(s)</span>
+                  {l.note && <><br /><span className="tid">{l.note}</span></>}
+                </div>
+                {l.user_id === user.id
+                  ? <CancelListing id={l.id} />
+                  : <OfferForm listingId={l.id} canBuy={l.price_cents != null} canTrade={l.accepts_trade} myCards={mine} />}
+              </li>
+            );
+          })}
+        </ul>
         <div className="actions">
           <a className="btn btn-ghost" href={cmUrl} target="_blank" rel="noopener noreferrer">Voir sur Cardmarket</a>
         </div>

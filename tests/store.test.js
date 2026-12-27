@@ -6,7 +6,7 @@ import path from 'node:path';
 import { putSnapshot, listDays, getSnapshot, usingRedis } from '../lib/store.js';
 
 const realFetch = globalThis.fetch;
-const ENV = ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'STORE_FILE'];
+const ENV = ['DATABASE_URL', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN', 'STORE_FILE'];
 test.afterEach(() => { globalThis.fetch = realFetch; for (const k of ENV) delete process.env[k]; });
 
 test('stockage fichier : écriture, fusion, lecture, tri des jours', async () => {

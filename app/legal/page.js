@@ -16,14 +16,23 @@ export default function Legal() {
       <h2>Hébergement</h2>
       <p>[À COMPLÉTER : nom et adresse de l’hébergeur, par exemple Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis].</p>
 
-      <h2>Données et vie privée</h2>
+      <h2>Compte et données personnelles</h2>
       <p>
-        Ce site n’a pas de compte utilisateur et ne contient aucun outil de mesure d’audience ni cookie publicitaire.
-        Un seul cookie fonctionnel, « lang », mémorise la langue de cartes choisie (durée : un an) ; il ne contient aucune donnée personnelle.
-        Vos classeurs sont stockés uniquement dans votre navigateur (stockage local) ; nous n’y avons pas accès et vous pouvez
-        les supprimer à tout moment depuis la page « Mes classeurs » ou en vidant les données du site.
-        Le site conserve par ailleurs un historique quotidien des prix des cartes, qui ne contient aucune donnée sur les visiteurs.
-        L’hébergeur peut conserver des journaux techniques (adresse IP, date de requête) pour la sécurité du service.
+        Un compte est nécessaire pour utiliser le service. Nous enregistrons votre adresse e-mail, votre pseudo (visible des autres membres),
+        un mot de passe protégé par un algorithme de hachage (jamais stocké en clair), votre collection, vos albums, vos annonces, vos offres et vos messages.
+        Ces données servent uniquement à faire fonctionner le service (base légale : exécution du contrat). Elles sont conservées tant que le compte existe.
+        Vous pouvez supprimer votre compte à tout moment depuis la page « Mon compte » : tout est alors effacé définitivement.
+        Pour exercer vos droits (accès, rectification, effacement, portabilité), écrivez à [À COMPLÉTER : e-mail de contact].
+        Un cookie strictement nécessaire (« sid ») maintient votre connexion et un cookie fonctionnel (« lang ») mémorise votre langue de cartes.
+        Il n’y a ni publicité, ni mesure d’audience. L’hébergeur et le prestataire d’e-mail peuvent conserver des journaux techniques.
+      </p>
+
+      <h2>Marché entre membres</h2>
+      <p>
+        Les annonces, ventes et échanges sont conclus directement entre membres. {SITE_NAME} met les personnes en relation, ne détient aucun fonds,
+        n’est pas partie aux transactions et ne garantit ni l’état des cartes, ni leur authenticité, ni l’exécution des engagements. Les prix « Cardmarket » affichés sont des repères.
+        Les membres s’engagent à décrire honnêtement leurs cartes, à ne proposer que des cartes authentiques et à respecter la loi, notamment fiscale, applicable à leurs ventes.
+        {' '}[À COMPLÉTER : conditions générales d’utilisation et procédure de signalement des contenus et abus, à faire valider par un juriste avant ouverture au public.]
       </p>
 
       <h2>Sources et marques</h2>

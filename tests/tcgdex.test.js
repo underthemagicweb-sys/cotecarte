@@ -116,12 +116,12 @@ test('erreur 400 : pas de nouvelle tentative', async () => {
 test('getCard : fiche complète, prix par variante, verdict', async () => {
   mockFetch(() => json({
     id: 'base1-4', localId: '4', name: 'Dracaufeu', rarity: 'Rare Holo',
-    image: 'https://assets/base1/4', set: { name: 'Set de Base' },
+    image: 'https://assets/base1/4', set: { id: 'base1', name: 'Set de Base' },
     pricing: { tcgplayer: null, cardmarket: { unit: 'EUR', trend: 300, avg30: 250, avg7: 280, avg1: 290, low: 200 } },
     variants_detailed: [{ type: 'holo', pricing: { cardmarket: { trend: 310 } } }],
   }));
   const c = await getCard('base1-4', 'ja');
-  assert.equal(c.lang, 'ja'); assert.equal(c.name, 'Dracaufeu'); assert.equal(c.setName, 'Set de Base');
+  assert.equal(c.lang, 'ja'); assert.equal(c.name, 'Dracaufeu'); assert.equal(c.setName, 'Set de Base'); assert.equal(c.setId, 'base1');
   assert.equal(c.verdict.level, 'high');
   assert.equal(c.image, 'https://assets/base1/4/high.webp');
   assert.equal(c.imageLow, 'https://assets/base1/4/low.webp');
@@ -149,7 +149,9 @@ test('listSets et getSet', async () => {
     return json({}, 404);
   });
   assert.deepEqual(await listSets('zh-tw'), [{ id: 'a1', name: 'A' }]);
-  assert.deepEqual(await getSet('zh-tw', 'a1'), { id: 'a1', name: 'A', releaseDate: '2026-01-02', serieId: 'sv', cards: [{ id: 'a1-1' }] });
+  const set = await getSet('zh-tw', 'a1');
+  assert.deepEqual(set.cards, [{ id: 'a1-1', name: 'a1-1', localId: '', image: null }]);
+  assert.equal(set.releaseDate, '2026-01-02'); assert.equal(set.serieId, 'sv'); assert.equal(set.total, 1);
   assert.equal(await getSet('zh-tw', 'zz'), null);
 });
 

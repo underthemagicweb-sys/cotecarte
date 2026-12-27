@@ -9,7 +9,7 @@ function List({ rows, lang, buy }) {
     <ol className="mlist">
       {rows.map((r) => (
         <li key={r.key}>
-          <Link href={`/card/${encodeURIComponent(r.key.slice(lang.length + 1))}`} className="mrow">
+          <Link href={`/card/${encodeURIComponent(r.key.slice(lang.length + 1))}?lang=${lang}`} className="mrow">
             {r.image ? <img src={`${r.image}/low.webp`} alt="" width="48" height="67" loading="lazy" /> : <span className="noimg sm" />}
             <span className="mname"><strong>{r.name}</strong>{r.set && <span className="tid">{r.set}</span>}</span>
             <span className="mprice">

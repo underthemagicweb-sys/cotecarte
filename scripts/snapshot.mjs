@@ -1,12 +1,12 @@
 // Relevé quotidien des prix (alimente le classement hausses/baisses sur 10 jours).
 // Lancé chaque jour par GitHub Actions (.github/workflows/snapshot.yml).
-// Variables : UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (obligatoires en production)
+// Variable : DATABASE_URL (la même base PostgreSQL que le site ; obligatoire en production)
 //   SNAPSHOT_RECENT_SETS (défaut 4) : nombre de séries physiques récentes par langue (TCG Pocket exclu : pas de prix)
 //   SNAPSHOT_SETS : liste d'identifiants de séries à suivre (ex. "sv08,sv09"), remplace le réglage ci-dessus
 //   SNAPSHOT_CONCURRENCY (défaut 4) : requêtes en parallèle (soyez courtois avec l'API)
 import { LANGS } from '../lib/langs.js';
 import { recentSets, getCard } from '../lib/tcgdex.js';
-import { putSnapshot, usingRedis } from '../lib/store.js';
+import { putSnapshot, storeMode } from '../lib/store.js';
 
 const RECENT = Number(process.env.SNAPSHOT_RECENT_SETS || 4);
 const ONLY = (process.env.SNAPSHOT_SETS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -24,7 +24,7 @@ async function pool(items, worker) {
   await Promise.all(Array.from({ length: CONC }, async () => { while (i < items.length) await worker(items[i++]); }));
 }
 
-if (!usingRedis()) console.warn('Aucune base Upstash configurée : écriture dans .data/store.json (test local uniquement).');
+if (storeMode() === 'file') console.warn('Aucune base configurée (DATABASE_URL) : écriture dans .data/store.json (test local uniquement).');
 
 const entries = {};
 let failed = 0;
@@ -54,4 +54,6 @@ const n = Object.keys(entries).length;
 console.log(`${n} cartes avec prix, ${failed} échecs.`);
 if (n === 0) { console.error('Aucune donnée collectée : relevé non enregistré.'); process.exit(1); }
 await putSnapshot(day, entries);
+const { closeDb } = await import('../lib/db.js');
+await closeDb();
 console.log(`Relevé du ${day} enregistré.`);
