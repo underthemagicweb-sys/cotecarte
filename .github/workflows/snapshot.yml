@@ -16,3 +16,4 @@ jobs:
       - run: node scripts/snapshot.mjs
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SNAPSHOT_RECENT_SETS: 8
