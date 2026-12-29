@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../lib/client.js';
-
-const CONDS = [['MT', 'Mint'], ['NM', 'Near Mint'], ['EX', 'Excellent'], ['GD', 'Bon'], ['LP', 'Légèrement joué'], ['PL', 'Joué'], ['PO', 'Abîmé']];
+import { CONDITIONS_INFO } from '../lib/conditions.js';
+import ConditionHelp from './ConditionHelp.js';
 
 export default function HoldingControls({ lang, id, qty, albumId = null, sellable = true }) {
   const router = useRouter();
@@ -36,16 +36,17 @@ export default function HoldingControls({ lang, id, qty, albumId = null, sellabl
         <span aria-label={`${qty} exemplaire(s)`}>{qty}</span>
         <button type="button" className="qbtn" aria-label="Ajouter un exemplaire" onClick={() => change(qty + 1)}>+</button>
       </span>
-      {sellable && <button type="button" className="linkbtn" onClick={() => setOpen(!open)} aria-expanded={open}>Vendre / échanger</button>}
+      {sellable && <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(!open)} aria-expanded={open}>Vendre / échanger</button>}
       {albumId && <button type="button" className="linkbtn" onClick={removeFromAlbum}>Retirer de l’album</button>}
       {open && (
         <form onSubmit={sell} className="miniform">
-          <label>État <select value={f.condition} onChange={(e) => setF({ ...f, condition: e.target.value })}>{CONDS.map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select></label>
+          <div><span className="labelrow"><strong>État de la carte</strong><ConditionHelp /></span>
+            <select aria-label="État de la carte" value={f.condition} onChange={(e) => setF({ ...f, condition: e.target.value })}>{CONDITIONS_INFO.map((c) => <option key={c.code} value={c.code} title={c.desc}>{c.code} · {c.label} ({c.short})</option>)}</select></div>
           <label>Quantité <input type="number" min="1" max={qty} value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></label>
           <label>Prix (€, vide = échange seul) <input type="text" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="ex. 4,50" /></label>
           <label className="check"><input type="checkbox" checked={f.acceptsTrade} onChange={(e) => setF({ ...f, acceptsTrade: e.target.checked })} /> J’accepte les échanges</label>
           <label>Note <input type="text" maxLength={300} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
-          <button type="submit" className="btn">Publier l’annonce</button>
+          <button type="submit" className="btn btn-gold">Publier l’annonce</button>
         </form>
       )}
       {msg.text && <p className={msg.ok ? 'note' : 'note err'} role="status">{msg.text}</p>}

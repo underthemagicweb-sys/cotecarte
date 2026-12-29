@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { requireUserPage } from '../../lib/session.js';
 import { resolveLang } from '../../lib/lang-server.js';
 import { langLabel } from '../../lib/langs.js';
-import { matchesForSale, tradeMatches, browseListings, myListings, mySurplus, CONDITION_LABELS } from '../../lib/market.js';
+import { matchesForSale, tradeMatches, browseListings, myListings, mySurplus } from '../../lib/market.js';
+import { CONDITION_LABELS } from '../../lib/conditions.js';
+import Cond from '../../components/Cond.js';
+import ConditionHelp from '../../components/ConditionHelp.js';
 import HoldingControls from '../../components/HoldingControls.js';
 import CancelListing from '../../components/CancelListing.js';
 import Flag from '../../components/Flag.js';
@@ -18,8 +21,8 @@ function Row({ l }) {
   return (
     <li className="mrow2">
       <Link href={cardLink(l.lang, l.card_id)} className="rowmain">
-        {l.image ? <img src={`${l.image}`} alt="" width="48" height="67" loading="lazy" /> : <span className="noimg sm" />}
-        <span><strong>{l.card_name}</strong><br /><span className="tid"><Flag code={l.lang} width={16} /> {CONDITION_LABELS[l.condition]} · ×{l.qty} · {l.seller_name}{l.seller_verified ? ' ✓' : ''} ({l.seller_done})</span></span>
+        {l.image ? <img src={l.image} alt="" width="48" height="67" loading="lazy" /> : <span className="noimg sm" />}
+        <span><strong>{l.card_name}</strong><br /><span className="tid"><Flag code={l.lang} width={16} /> <Cond code={l.condition} /> {CONDITION_LABELS[l.condition]} · ×{l.qty} · {l.seller_name}{l.seller_verified ? ' ✓' : ''} ({l.seller_done})</span></span>
       </Link>
       <span className="mprice">
         <strong>{l.price_cents != null ? eur(l.price_cents) : 'Échange'}</strong>
@@ -38,7 +41,7 @@ export default async function Marche({ searchParams }) {
   ]);
   return (
     <div className="wrap">
-      <h1>Marché</h1>
+      <h1>Marché <ConditionHelp /></h1>
       <p className="lead">Vendez vos doubles, achetez ou échangez les cartes qui manquent à vos albums. Paiement et envoi se font entre vous.</p>
 
       <h2>Pour compléter vos albums</h2>
@@ -70,7 +73,7 @@ export default async function Marche({ searchParams }) {
         <ul className="mlist">
           {mine.map((l) => (
             <li key={l.id} className="mrow2">
-              <Link href={cardLink(l.lang, l.card_id)} className="rowmain"><span><strong>{l.card_name}</strong><br /><span className="tid"><Flag code={l.lang} width={16} /> {CONDITION_LABELS[l.condition]} · ×{l.qty}{l.accepts_trade ? ' · échange accepté' : ''}{l.open_offers ? ` · ${l.open_offers} offre(s)` : ''}</span></span></Link>
+              <Link href={cardLink(l.lang, l.card_id)} className="rowmain"><span><strong>{l.card_name}</strong><br /><span className="tid"><Flag code={l.lang} width={16} /> <Cond code={l.condition} /> {CONDITION_LABELS[l.condition]} · ×{l.qty}{l.accepts_trade ? ' · échange accepté' : ''}{l.open_offers ? ` · ${l.open_offers} offre(s)` : ''}</span></span></Link>
               <span className="mprice"><strong>{l.price_cents != null ? eur(l.price_cents) : 'Échange'}</strong><CancelListing id={l.id} /></span>
             </li>
           ))}

@@ -16,7 +16,7 @@ export default function CollectionPanel({ id, lang, owned, albums }) {
   }
   return (
     <div className="addbinder">
-      <button type="button" className="btn" onClick={add}>{owned ? 'Ajouter un exemplaire' : 'Ajouter à ma collection'}</button>
+      <button type="button" className="btn btn-gold" onClick={add}>{owned ? 'Ajouter un exemplaire' : 'Ajouter à ma collection'}</button>
       {albums.length > 0 && (
         <label className="inlinelabel">aussi dans l’album personnalisé
           <select value={albumId} onChange={(e) => setAlbumId(e.target.value)}>

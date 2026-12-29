@@ -23,6 +23,14 @@ Utilisez une base de test dédiée : ces tests vident les tables.
    puis onglet Actions > « Relevé quotidien des prix » > Run workflow.
 4. Complétez `app/legal/page.js` (marqueurs [À COMPLÉTER]) et le nom dans `lib/config.js`.
 
+## E-mail de confirmation non reçu ?
+1. Vercel > votre projet > Logs : cherchez `[mail]`. Le message indique la raison exacte (clé absente, refus du fournisseur…).
+2. Resend > Emails : chaque tentative d'envoi y apparaît avec son statut.
+3. Cause la plus fréquente : l'expéditeur de test `onboarding@resend.dev` n'écrit qu'à l'adresse du compte Resend. Créez le compte Resend avec l'adresse de test,
+   ou vérifiez votre nom de domaine sur Resend et mettez `MAIL_FROM=Nom <contact@votre-domaine.fr>`.
+4. Débloquer un compte de test sans e-mail (console SQL de votre base) :
+   `UPDATE users SET email_verified_at = now() WHERE lower(email) = 'adresse@exemple.fr';`
+
 ## Sécurité en place
 Mots de passe hachés (bcrypt), jeton de session aléatoire stocké haché, cookie HttpOnly + SameSite + Secure, limitation des tentatives en base,
 réponses identiques pour e-mail inconnu / mauvais mot de passe, liens de confirmation et de réinitialisation à usage unique, contrôle d'origine sur les écritures,

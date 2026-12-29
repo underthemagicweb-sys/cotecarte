@@ -29,7 +29,7 @@ before(async () => {
   if (skip) return;
   await query('TRUNCATE users, sets, set_cards, rate_limits CASCADE');
   await tx(async (c) => { await C.upsertSet(c, SET); await C.upsertSet(c, SET2); });
-  const mk = async (name) => { const id = await A.register({ email: `${name}@ex.fr`, password: 'motdepasse-solide', displayName: name }, `ip-${name}`); await A.verifyEmail(tokenFrom(mails().findLast((m) => m.to === `${name}@ex.fr`))); return id; };
+  const mk = async (name) => { const { id } = await A.register({ email: `${name}@ex.fr`, password: 'motdepasse-solide', displayName: name }, `ip-${name}`); await A.verifyEmail(tokenFrom(mails().findLast((m) => m.to === `${name}@ex.fr`))); return id; };
   alice = await mk('alice'); bob = await mk('bob'); carol = await mk('carol');
 });
 after(async () => { if (!skip) await closeDb(); });
@@ -72,7 +72,8 @@ test('session expirée refusée ; confirmation d\'e-mail à usage unique', { ski
   const { token } = await A.createSession(bob);
   await query(`UPDATE sessions SET expires_at = now() - interval '1 minute'`);
   assert.equal(await A.userFromSession(token), null);
-  const id = await A.register({ email: 'dan@ex.fr', password: 'motdepasse-solide', displayName: 'dan' }, 'ip-dan');
+  const { id, mailSent } = await A.register({ email: 'dan@ex.fr', password: 'motdepasse-solide', displayName: 'dan' }, 'ip-dan');
+  assert.equal(mailSent, true);
   assert.equal((await query('SELECT email_verified_at FROM users WHERE id = $1', [id])).rows[0].email_verified_at, null);
   const t = tokenFrom(mails().findLast((m) => m.to === 'dan@ex.fr'));
   await A.verifyEmail(t);
@@ -288,4 +289,21 @@ test('relevés de prix stockés dans PostgreSQL', { skip }, async () => {
   await S.putSnapshot('2027-02-20', { 'fr:a-1': { n: 'A', t: 8 } });           // plus de 45 jours plus tard : purge
   assert.deepEqual(await S.listDays(), ['2027-02-20']);
   await query('TRUNCATE price_snapshots');
+});
+
+test('e-mail de confirmation : échec du fournisseur et clé absente remontés, jamais silencieux', { skip }, async () => {
+  const realFetch = globalThis.fetch, outbox = process.env.MAIL_OUTBOX_FILE;
+  const errors = []; const realErr = console.error; console.error = (...a) => errors.push(a.join(' '));
+  try {
+    delete process.env.MAIL_OUTBOX_FILE;
+    assert.deepEqual(await A.sendVerification({ id: alice, email: 'alice@ex.fr' }), { sent: false, reason: 'not-configured' });
+    assert.ok(errors.some((e) => /RESEND_API_KEY absente/.test(e)));
+    process.env.RESEND_API_KEY = 're_test';
+    globalThis.fetch = async () => ({ ok: false, status: 403, text: async () => '{"message":"You can only send testing emails to your own email address"}' });
+    assert.deepEqual(await A.sendVerification({ id: alice, email: 'alice@ex.fr' }), { sent: false, reason: 'provider-error' });
+    assert.ok(errors.some((e) => /HTTP 403.*testing emails/.test(e)), 'la raison du refus figure dans les journaux');
+    let body; globalThis.fetch = async (url, init) => { body = JSON.parse(init.body); assert.equal(url, 'https://api.resend.com/emails'); return { ok: true, status: 200, text: async () => '{}' }; };
+    assert.deepEqual(await A.sendVerification({ id: alice, email: 'alice@ex.fr' }), { sent: true, reason: null });
+    assert.deepEqual(body.to, ['alice@ex.fr']); assert.match(body.text, /verification\?token=/);
+  } finally { console.error = realErr; globalThis.fetch = realFetch; delete process.env.RESEND_API_KEY; process.env.MAIL_OUTBOX_FILE = outbox; }
 });

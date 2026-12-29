@@ -42,6 +42,8 @@ export default function AuthForm({ mode, next = '/', token = '' }) {
   return (
     <div className="wrap narrow">
       <h1>{cfg.title}</h1>
+      {mode === 'login' && <p className="lead">Retrouvez vos albums, vos annonces et vos échanges.</p>}
+      {mode === 'register' && <p className="lead">Gratuit, en 30 secondes. Vos cartes se rangent toutes seules par série, et vous voyez ce qu’il vous manque.</p>}
       {mode === 'verify' && state.busy && <p className="note">Vérification en cours…</p>}
       {state.error && <p className="note err" role="alert">{state.error}</p>}
       {state.done && <p className="ok" role="status">{state.done}</p>}
@@ -54,7 +56,7 @@ export default function AuthForm({ mode, next = '/', token = '' }) {
                 onChange={(e) => setV({ ...v, [f]: e.target.value })} />
             </label>
           ))}
-          <button type="submit" className="btn" disabled={state.busy}>{state.busy ? 'Patientez…' : cfg.submit}</button>
+          <button type="submit" className="btn btn-gold" disabled={state.busy}>{state.busy ? 'Patientez…' : cfg.submit}</button>
         </form>
       )}
       <p className="note links">

@@ -51,7 +51,7 @@ const mock = http.createServer((req, res) => {
   if (kind === 'sets' && !id) return send(200, Object.keys(SETS).map((k) => ({ id: k, name: k })));
   if (kind === 'sets' && SETS[id]) {
     const cards = id === 'A1' ? POCKET : id === 's2' ? list : [];
-    return send(200, { id, name: 'Série test', releaseDate: SETS[id][0], serie: { id: SETS[id][1] }, cardCount: { total: cards.length }, cards: cards.map(({ id, name, localId, image }) => ({ id, name, localId, image })) });
+    return send(200, { id, name: 'Série test', releaseDate: SETS[id][0], serie: { id: SETS[id][1] }, cardCount: { total: cards.length }, logo: `http://localhost:${MOCK_PORT}/logo/${id}`, cards: cards.map(({ id, name, localId, image }) => ({ id, name, localId, image })) });
   }
   send(404, {});
 });
@@ -120,7 +120,7 @@ try {
   await check('inscription : validation, doublons, cookie de session HttpOnly, e-mail de confirmation', async () => {
     const bad = await call(alice, 'POST', '/api/auth/register', { email: 'alice@ex.fr', password: 'court', displayName: 'alice' }); assert.equal(bad.status, 400);
     const raw = await fetch(BASE + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'alice@ex.fr', password: 'motdepasse-solide', displayName: 'alice' }) });
-    assert.equal(raw.status, 200);
+    assert.equal(raw.status, 200); assert.equal((await raw.clone().json()).mailSent, true);
     const sc = raw.headers.getSetCookie().find((c) => c.startsWith('sid=')); assert.match(sc, /HttpOnly/i); assert.match(sc, /SameSite=lax/i);
     alice.sid = sc.split(';')[0].slice(4);
     assert.equal((await call(null, 'POST', '/api/auth/register', { email: 'ALICE@ex.fr', password: 'motdepasse-solide', displayName: 'autre' })).status, 409);
@@ -162,6 +162,7 @@ try {
     assert.equal((await call(alice, 'POST', '/api/collection', { id: 'sv-1', lang: 'xx' })).status, 400);
     const page = (await call(alice, 'GET', '/albums')).text;
     assert.match(page, /Série test/); assert.match(page, /<strong>2<\/strong> \/ 36 cartes/); assert.match(page, /aria-valuenow="2"/);
+    assert.ok(page.includes(`src="http://localhost:${MOCK_PORT}/logo/s2.webp"`), 'miniature (logo) de la série sur la couverture de l\'album');
     setAlbumId = page.match(/href="\/albums\/([0-9a-f-]{36})"/)[1];
   });
   await check('page d\'un album de série : cartes possédées et manquantes', async () => {
@@ -182,8 +183,18 @@ try {
     assert.equal((await call(alice, 'POST', `/api/albums/${customId}/items`, { id: 'sv-1', lang: 'fr' })).status, 200);
     assert.equal((await call(alice, 'DELETE', `/api/albums/${customId}/items`, { id: 'sv-1', lang: 'fr' })).status, 200);
   });
+  await check('interface : bandeau de confirmation, premiers pas, navigation, renvoi de l\'e-mail', async () => {
+    const h = (await call(alice, 'GET', '/')).text;
+    assert.match(h, /Renvoyer l’e-mail/); assert.match(h, /Premiers pas/); assert.match(h, /aria-current="page"/);
+    assert.match(h, /Confirmer votre adresse e-mail/);
+    const before = mails().filter((m) => m.to === 'alice@ex.fr').length;
+    assert.equal((await call(alice, 'POST', '/api/auth/resend')).status, 200);
+    assert.equal(mails().filter((m) => m.to === 'alice@ex.fr').length, before + 1);
+    assert.equal((await call(null, 'POST', '/api/auth/resend')).status, 401);
+  });
   await check('fiche carte : quantité possédée, variantes, annonces, langue d\'un lien partagé', async () => {
     const h = (await call(alice, 'GET', '/card/sv-1')).text;
+    assert.match(h, /Comprendre les états des cartes/); assert.match(h, /Comment lire ce verdict/);
     assert.match(h, /Ajouter un exemplaire/); assert.match(h, /Annonces de collectionneurs \(0\)/); assert.match(h, /Mes albums/);
     assert.match((await call(alice, 'GET', '/card/base1-4')).text, /Prix par variante/);
     assert.equal((await call(alice, 'GET', '/card/sv-1', undefined)).status, 200);

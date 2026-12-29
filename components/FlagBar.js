@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { LANGS } from '../lib/langs.js';
+import { LANGS, langLabel } from '../lib/langs.js';
 import Flag from './Flag.js';
 
 export default function FlagBar({ current }) {
@@ -13,6 +13,7 @@ export default function FlagBar({ current }) {
   }
   return (
     <div className="flags" role="group" aria-label="Langue des cartes">
+      <span className="flagslabel">Cartes en {langLabel(current)}</span>
       {LANGS.map((l) => (
         <button
           key={l.code} type="button" className={l.code === current ? 'flagbtn on' : 'flagbtn'}

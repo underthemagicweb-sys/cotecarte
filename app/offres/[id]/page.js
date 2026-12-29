@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireUserPage } from '../../../lib/session.js';
 import { getOffer } from '../../../lib/market.js';
 import { SITE_NAME } from '../../../lib/config.js';
+import OfferSteps from '../../../components/OfferSteps.js';
 import OfferActions from '../../../components/OfferActions.js';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ export default async function OfferPage({ params }) {
       <p className="crumb"><Link href="/offres">← Mes offres</Link></p>
       <h1>{o.kind === 'buy' ? 'Achat' : 'Échange'} avec {other}</h1>
       <p className="meta">{STATUS[o.status]}</p>
+      <OfferSteps status={o.status} buyerConfirmed={o.buyer_confirmed} sellerConfirmed={o.seller_confirmed} />
       <ul className="vlist">
         <li><span>Carte de l’annonce</span><strong>{o.card_name}</strong></li>
         {o.kind === 'buy'

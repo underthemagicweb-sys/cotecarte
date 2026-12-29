@@ -6,7 +6,11 @@ import { langLabel } from '../../../lib/langs.js';
 import PriceChart from '../../../components/PriceChart.js';
 import { requireUserPage } from '../../../lib/session.js';
 import { getHolding, customAlbums, myHoldings } from '../../../lib/collection.js';
-import { listingsForCard, CONDITION_LABELS } from '../../../lib/market.js';
+import { listingsForCard } from '../../../lib/market.js';
+import { CONDITION_LABELS } from '../../../lib/conditions.js';
+import Cond from '../../../components/Cond.js';
+import ConditionHelp from '../../../components/ConditionHelp.js';
+import InfoTip from '../../../components/InfoTip.js';
 import CollectionPanel from '../../../components/CollectionPanel.js';
 import OfferForm from '../../../components/OfferForm.js';
 import CancelListing from '../../../components/CancelListing.js';
@@ -58,7 +62,9 @@ export default async function CardPage({ params, searchParams }) {
   return (
     <div className="wrap detail">
       <div className="visual">
-        {card.image ? <img src={card.image} alt={`Carte ${card.name}`} width="420" height="578" /> : <div className="noimg big">Pas d’image dans cette langue</div>}
+        <div className="cardimg">
+          {card.image ? <img src={card.image} alt={`Carte ${card.name}`} width="420" height="578" /> : <div className="noimg big">Pas d’image dans cette langue</div>}
+        </div>
       </div>
       <div>
         <p className="crumb"><Link href="/">← Nouvelle recherche</Link></p>
@@ -71,6 +77,11 @@ export default async function CardPage({ params, searchParams }) {
         <section className={`verdict v-${v.level}`} aria-label="Verdict">
           <strong>{v.label}</strong>
           <span>{v.detail}</span>
+          <InfoTip label="Comment lire ce verdict ?">
+            <strong>Comment lire ce verdict</strong>
+            Nous comparons le prix « tendance » de Cardmarket à la moyenne des 30 derniers jours : au moins 15 % au-dessus, le prix est élevé ; au moins 10 % en dessous, c’est un bon moment pour acheter.
+            <span className="tid">Un repère, pas une garantie : une baisse peut venir d’une réimpression.</span>
+          </InfoTip>
         </section>
 
         {p ? (
@@ -86,8 +97,8 @@ export default async function CardPage({ params, searchParams }) {
               <>
                 <h2 className="subh">Prix par variante</h2>
                 <ul className="vlist">
-                  {card.variantPrices.map((v) => (
-                    <li key={v.label}><span>{v.label}</span><strong>{eur(v.trend)}</strong></li>
+                  {card.variantPrices.map((x) => (
+                    <li key={x.label}><span>{x.label}</span><strong>{eur(x.trend)}</strong></li>
                   ))}
                 </ul>
               </>
@@ -100,8 +111,8 @@ export default async function CardPage({ params, searchParams }) {
 
         <CollectionPanel id={card.id} lang={lang} owned={holding?.qty || 0} albums={albums} />
 
-        <h2 className="subh">Annonces de collectionneurs ({listings.length})</h2>
-        {listings.length === 0 && <p className="note">Personne ne propose cette carte pour l’instant.</p>}
+        <h2 className="subh">Annonces de collectionneurs ({listings.length}) <ConditionHelp /></h2>
+        {listings.length === 0 && <p className="note">Personne ne propose cette carte pour l’instant. Ajoutez-la à votre collection : si elle vous manque, nous vous préviendrons sur le <Link href="/marche">marché</Link> dès qu’une annonce apparaît.</p>}
         <ul className="vlist sales">
           {listings.map((l) => {
             const gap = p?.trend && l.price_cents != null ? Math.round(((l.price_cents / 100) / p.trend - 1) * 100) : null;
@@ -110,7 +121,7 @@ export default async function CardPage({ params, searchParams }) {
                 <div>
                   <strong>{l.price_cents != null ? eur(l.price_cents / 100) : 'Échange uniquement'}</strong>
                   {gap != null && <span className={gap <= 0 ? 'delta up' : 'delta down'}> {gap > 0 ? '+' : ''}{gap} % vs Cardmarket</span>}
-                  <br /><span className="tid">{CONDITION_LABELS[l.condition]} · ×{l.qty}{l.accepts_trade && l.price_cents != null ? ' · échange accepté' : ''}</span>
+                  <br /><span className="tid"><Cond code={l.condition} /> {CONDITION_LABELS[l.condition]} · ×{l.qty}{l.accepts_trade && l.price_cents != null ? ' · échange accepté' : ''}</span>
                   <br /><span className="tid">{l.seller_name}{l.seller_verified ? ' ✓' : ''} · {l.seller_done} échange(s)/vente(s) réussi(s)</span>
                   {l.note && <><br /><span className="tid">{l.note}</span></>}
                 </div>
@@ -122,7 +133,7 @@ export default async function CardPage({ params, searchParams }) {
           })}
         </ul>
         <div className="actions">
-          <a className="btn btn-ghost" href={cmUrl} target="_blank" rel="noopener noreferrer">Voir sur Cardmarket</a>
+          <a className="btn btn-ghost btn-sm" href={cmUrl} target="_blank" rel="noopener noreferrer">Voir sur Cardmarket</a>
         </div>
         <p className="note">Prix de la version normale en état correct. Selon la source, le prix peut ne pas distinguer la langue de la carte ; son état réel et son édition peuvent aussi changer sa valeur.</p>
       </div>

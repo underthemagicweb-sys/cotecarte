@@ -167,3 +167,16 @@ test('recentSets : ignore Pocket, trie par date de sortie, garde les n plus réc
   assert.ok(!calls.some((u) => u.endsWith('/sets/A1')), 'les séries Pocket ne sont pas téléchargées');
   assert.deepEqual((await recentSets('fr', 4, ['s1', 'A1', 's3'])).map((s) => s.id), ['s1', 's3']);
 });
+
+test('recentSets : la liste /sets n\'est pas chronologique, la date de chaque série décide', async () => {
+  const dates = { n1: '2026-05-01', o1: '2019-01-01', o2: '2018-01-01', o3: '2017-01-01', o4: '2016-01-01', fut: '2099-01-01', nodate: null };
+  mockFetch((url) => {
+    if (url.endsWith('/ja/sets')) return json(['o1', 'n1', 'o2', 'fut', 'o3', 'nodate', 'o4'].map((id) => ({ id, name: id })));
+    if (url.endsWith('/series/tcgp')) return json({ sets: [] });
+    const id = url.split('/').pop();
+    return json({ id, name: id, releaseDate: dates[id], serie: { id: 'sv' }, cards: [{ id: `${id}-1` }] });
+  });
+  assert.deepEqual((await recentSets('ja', 1, [], '2026-12-28')).map((s) => s.id), ['n1'], 'la plus récente, même au milieu de la liste');
+  assert.deepEqual((await recentSets('ja', 3, [], '2026-12-28')).map((s) => s.id), ['o2', 'o1', 'n1']);
+  assert.ok(!(await recentSets('ja', 9, [], '2026-12-28')).some((s) => ['fut', 'nodate'].includes(s.id)), 'séries futures ou sans date ignorées');
+});
